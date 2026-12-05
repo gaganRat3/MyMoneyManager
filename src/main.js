@@ -839,6 +839,17 @@ async function removeBudget(id) {
   }
 }
 
+function openQuickTransactionFromURL() {
+  const quickType = new URLSearchParams(window.location.search).get("quick");
+  if (!["income", "expense", "transfer"].includes(quickType)) return;
+
+  showForm(quickType);
+
+  const cleanURL = new URL(window.location.href);
+  cleanURL.searchParams.delete("quick");
+  window.history.replaceState({}, "", cleanURL);
+}
+
 async function startApp() {
   try {
     [openingBalances, transactions, budgets] = await Promise.all([
@@ -847,6 +858,7 @@ async function startApp() {
       getBudgets(),
     ]);
     render();
+    openQuickTransactionFromURL();
   } catch (error) {
     console.error(error);
     document.querySelector("#app").textContent =
